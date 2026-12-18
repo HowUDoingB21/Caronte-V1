@@ -126,6 +126,35 @@ All tunable parameters are in `config.h`:
 #define WATCHDOG_TIMEOUT_US 500000UL  // 500 ms
 ```
 
+## Fin Control
+
+The fins are active only from second-stage ignition to apogee, and only above 30 m/s. The PID starts when control switches on: integrals are cleared and the current spin angle becomes zero.
+
+### Channels
+
+PID channels follow the fin mixing, not the EKF angle names. This assumes the IMU Z axis points to the nose.
+
+| PID channel | Controls | EKF angle | Fins |
+|-------------|----------|-----------|------|
+| Roll | Spin about Z (long axis) | `yaw` | All four |
+| Pitch | Tilt about X | `roll` | 1 and 3 |
+| Yaw | Tilt about Y | `pitch` | 2 and 4 |
+
+### T-03 values
+
+| Channel | Kp | Ki | Kd |
+|---------|----|----|----|
+| Pitch / Yaw | 14 | 0 | 4 |
+| Roll | 200 | 200 | 30 |
+
+`config.h` also holds the T-03 second-stage inertia and fin lever arm (0.767 m). The gains were tuned in the Trinity 6-DOF simulator and **have not been tested on hardware or in flight**.
+
+### Bench checks before flight
+
+1. **Fin direction** — tilt and spin the rocket by hand in test mode; each fin must move to correct the motion.
+2. **Servo travel** — the code assumes 1000–2000 µs moves a fin exactly ±15°. Measure it.
+3. **Second-stage inertia** — `INERTIA_IXX` / `INERTIA_IYY` (11.38 kg·m²) look high for a 5.6 kg, 1.8 m stage (about 1.5 expected). Check the CAD value, taken about the CG.
+
 ## Telemetry Protocol
 
 Binary protocol over LoRa E32. Frame: `[0xCA][TYPE][SEQ][PAYLOAD]`
@@ -143,8 +172,10 @@ Binary protocol over LoRa E32. Frame: `[0xCA][TYPE][SEQ][PAYLOAD]`
 | ARM | 0xA1 | Arm pyros |
 | DISARM | 0xA2 | Disarm |
 | FORCE_PHASE | 0xA3 | Debug phase override |
-| SET_GAINS | 0xA4 | In-flight PID update |
+| SET_GAINS | 0xA4 | In-flight PID update (max 2.55 per gain, see below) |
 | ZUPT_COMMIT | 0xD3 | Commit gyro bias (RAM or Flash) |
+
+> **Do not use `SET_GAINS` with the T-03 gains.** Each gain is sent as one byte divided by 100, so the maximum is 2.55 and the command would replace the tuned gains with much weaker ones.
 
 ## Aerodynamic Table
 
