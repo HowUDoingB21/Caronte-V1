@@ -26,6 +26,13 @@
 //     L_req = τ_req / d
 //     donde d = distancia CG → CP de aletas
 //
+// CONVENCIÓN DE CANALES:
+//   Los canales siguen la mezcla de ServoController, no los ángulos del EKF.
+//   Con el eje Z del IMU apuntando a la nariz:
+//     canal roll  → giro sobre Z (longitudinal) → state.yaw   / yaw_rate
+//     canal pitch → inclinación sobre X         → state.roll  / roll_rate
+//     canal yaw   → inclinación sobre Y         → state.pitch / pitch_rate
+//
 // NOTA SOBRE LA MATRIZ DE INERCIA:
 //   Se usa el tensor completo 3×3. Los términos cruzados (Ixy, Ixz, Iyz)
 //   están presentes porque el cohete no es perfectamente simétrico.

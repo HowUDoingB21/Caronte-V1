@@ -60,9 +60,13 @@ void PIDController::update(const State &state, float dt, PID_Output &out) {
     // PASO 1: Calcular errores de actitud
     // Objetivo: ascenso perfectamente vertical → todos los ángulos = 0
     // -------------------------------------------------------------------------
-    float e_roll  = TARGET_ROLL  - state.roll;
-    float e_pitch = TARGET_PITCH - state.pitch;
-    float e_yaw   = TARGET_YAW   - state.yaw;
+    // Mapeo estimador → canales de las aletas (ver PIDController.h):
+    //   canal roll  = giro sobre Z (longitudinal)  = state.yaw
+    //   canal pitch = inclinación sobre X          = state.roll
+    //   canal yaw   = inclinación sobre Y          = state.pitch
+    float e_roll  = TARGET_ROLL  - state.yaw;
+    float e_pitch = TARGET_PITCH - state.roll;
+    float e_yaw   = TARGET_YAW   - state.pitch;
 
     // Normalizar errores de actitud a [-π, π] para evitar el "camino largo"
     // (por ejemplo que corrija 350° en lugar de -10°)
@@ -75,9 +79,9 @@ void PIDController::update(const State &state, float dt, PID_Output &out) {
 
     // Derivada del error = -velocidad angular actual
     // (porque la derivada de θ_deseado=0 es cero)
-    float edot_roll  = -state.roll_rate;
-    float edot_pitch = -state.pitch_rate;
-    float edot_yaw   = -state.yaw_rate;
+    float edot_roll  = -state.yaw_rate;
+    float edot_pitch = -state.roll_rate;
+    float edot_yaw   = -state.pitch_rate;
 
     // -------------------------------------------------------------------------
     // PASO 2: PID → aceleración angular comandada [rad/s²]
@@ -161,17 +165,19 @@ void PIDController::dynamicInversion(float alpha_roll,  float alpha_pitch,
 
     // Tensor de inercia completo desde config.h [kg·m²]
     // Nota: los valores de config.h ya deben estar en kg·m² (convertidos de g·mm²)
+    // Reordenado de ejes del cuerpo (X, Y, Z) a orden de canales (Z, X, Y).
+    // La permutación es cíclica, así que ω×(I·ω) conserva su forma.
     const float I[3][3] = {
-        { INERTIA_IXX, INERTIA_IXY, INERTIA_IXZ },
-        { INERTIA_IYX, INERTIA_IYY, INERTIA_IYZ },
-        { INERTIA_IZX, INERTIA_IZY, INERTIA_IZZ }
+        { INERTIA_IZZ, INERTIA_IZX, INERTIA_IZY },
+        { INERTIA_IXZ, INERTIA_IXX, INERTIA_IXY },
+        { INERTIA_IYZ, INERTIA_IYX, INERTIA_IYY }
     };
 
     // Vector de aceleración angular comandada α
     float alpha[3] = { alpha_roll, alpha_pitch, alpha_yaw };
 
     // Vector de velocidad angular actual ω
-    float omega[3] = { state.roll_rate, state.pitch_rate, state.yaw_rate };
+    float omega[3] = { state.yaw_rate, state.roll_rate, state.pitch_rate };
 
     // --- Término I·α ---
     float I_alpha[3];

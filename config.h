@@ -115,39 +115,43 @@
 
 
 // -----------------------------------------------------------------------------
-// PARÁMETROS FÍSICOS DEL COHETE
-// *** PLACEHOLDER - Reemplazar cuando el diseño esté finalizado ***
+// PARÁMETROS FÍSICOS DEL COHETE — T-03, segunda etapa
 // -----------------------------------------------------------------------------
+// Tensor en ejes del cuerpo (Z = longitudinal, hacia la nariz) [kg·m²].
+// Valores del setup del simulador Trinity 6-DOF (S2 sin propelente).
+// *** VERIFICAR EN CAD: 11.38 parece alto para 5.6 kg y 1.8 m (m·L²/12 ≈ 1.5).
+//     Debe estar calculado respecto al CG. ***
 
-#define INERTIA_IXX         0.005441f
-#define INERTIA_IXY        -0.011128f
-#define INERTIA_IXZ        -0.085051f
-#define INERTIA_IYX        -0.011128f
-#define INERTIA_IYY         0.005457f
-#define INERTIA_IYZ         0.041753f
-#define INERTIA_IZX        -0.085051f
-#define INERTIA_IZY         0.041753f
-#define INERTIA_IZZ         0.048966f
+#define INERTIA_IXX         11.377797f
+#define INERTIA_IXY         0.000007f
+#define INERTIA_IXZ        -0.006315f
+#define INERTIA_IYX         0.000007f
+#define INERTIA_IYY         11.377675f
+#define INERTIA_IYZ        -0.000362f
+#define INERTIA_IZX        -0.006315f
+#define INERTIA_IZY        -0.000362f
+#define INERTIA_IZZ         0.006740f
 
-#define LEVER_ARM_D         0.80f
+#define LEVER_ARM_D         0.767f
 #define DELTA_MAX_DEG       15.0f
 #define DELTA_MAX_RAD       (DELTA_MAX_DEG * DEG_TO_RAD)
 
 
 // -----------------------------------------------------------------------------
 // PARÁMETROS DEL CONTROLADOR PID
-// *** PLACEHOLDER - Requieren sintonización experimental ***
 // -----------------------------------------------------------------------------
+// Sintonizados en simulación para el T-03 (Trinity 6-DOF). No probados en vuelo.
+// Canal roll = giro longitudinal; pitch/yaw = inclinación (ver PIDController.h).
 
-#define PID_PITCH_KP        1.0f
+#define PID_PITCH_KP        14.0f
 #define PID_PITCH_KI        0.0f
-#define PID_PITCH_KD        0.1f
-#define PID_YAW_KP          1.0f
+#define PID_PITCH_KD        4.0f
+#define PID_YAW_KP          14.0f
 #define PID_YAW_KI          0.0f
-#define PID_YAW_KD          0.1f
-#define PID_ROLL_KP         0.5f
-#define PID_ROLL_KI         0.0f
-#define PID_ROLL_KD         0.05f
+#define PID_YAW_KD          4.0f
+#define PID_ROLL_KP         200.0f
+#define PID_ROLL_KI         200.0f
+#define PID_ROLL_KD         30.0f
 
 #define TARGET_PITCH        0.0f
 #define TARGET_YAW          0.0f

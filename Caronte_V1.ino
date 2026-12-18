@@ -348,7 +348,20 @@ void loop() {
         // ------------------------------------------------------------------
         // PASO 5: Controlador PID → torques y fuerzas requeridas
         // ------------------------------------------------------------------
-        if (state.attitude_valid) {
+        // El PID solo corre con las aletas activas: de otro modo el integral se
+        // satura en plataforma. Al activarse, el giro actual pasa a ser el cero
+        // y los integrales empiezan limpios.
+        static bool control_was_active = false;
+        const bool control_active = fsm.isControlActive();
+        if (control_active && !control_was_active) {
+            estimator.resetYaw();
+            pid.resetIntegrals();
+        }
+        control_was_active = control_active;
+
+        if (!control_active) {
+            pid_out = PID_Output{};
+        } else if (state.attitude_valid) {
             pid.update(state, CONTROL_LOOP_DT, pid_out);
         }
 

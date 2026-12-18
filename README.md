@@ -154,7 +154,7 @@ Binary protocol over LoRa E32. Frame: `[0xCA][TYPE][SEQ][PAYLOAD]`
 2. Load CSV in `aero_analysis_gui.py` — fit CL(α) surface
 3. Export `aero_table.h` — CL→AOA lookup table (N points, linear interpolation)
 
-The placeholder table uses a linear approximation `CL = 0.055 × α`. **Replace before flight.**
+The current table is the T-03 second-stage control fin (CFD). **Regenerate it if the fin changes.**
 
 ## Ground Station
 
